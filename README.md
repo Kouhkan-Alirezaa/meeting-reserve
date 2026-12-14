@@ -1,5 +1,11 @@
 # Meeting Reserve | سامانه رزرو اتاق جلسه
 
+A Persian Django app for booking a shared meeting room on a Jalali calendar. When someone cancels, the app confirms the first waitlisted request whose entire interval is free.
+
+![Illustrated booking cancellation and waitlist promotion](docs/booking-preview.svg)
+
+*Illustrated workflow with fictional meetings. No staff or booking records are shown.*
+
 وب‌اپ فارسی و راست‌چین برای مرورگر دسکتاپ، با نمای روزانه در موبایل. پس از راه‌اندازی یک اتاق به نام «اتاق جلسه» ساخته می‌شود. ادمین می‌تواند اتاق‌های بیشتری اضافه کند.
 
 ## اجرای محلی در ویندوز
