@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>اعلان‌ها</h1></div>
+{% for notice, title, when in rows %}<article class="panel notice">
+<div><h2>{{ title }} {% if not notice.read_at %}<span class="badge">جدید</span>{% endif %}</h2>
+<a href="{% url 'booking_detail' notice.booking_id %}">{{ notice.booking.subject }}</a> · <bdi>{{ when }}</bdi></div>
+{% if not notice.read_at %}<form method="post" action="{% url 'read_notice' notice.pk %}">{% csrf_token %}<button class="button secondary">علامت‌گذاری به‌عنوان خوانده‌شده</button></form>{% endif %}
+</article>{% empty %}<p class="panel empty">هنوز اعلانی ندارید.</p>{% endfor %}
+{% include "pagination.html" %}
+{% endblock %}

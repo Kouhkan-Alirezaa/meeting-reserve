@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>{{ title }}</h1>{% if kind == 'mine' %}<a class="button primary" href="{% url 'slot' %}">رزرو جدید</a>{% endif %}</div>
+{% if rows %}
+<div class="panel table-wrap"><table>
+<thead><tr><th scope="col">موضوع جلسه</th><th scope="col">اتاق</th>{% if kind == 'all' %}<th scope="col">رزروکننده</th>{% endif %}<th scope="col">شروع</th><th scope="col">پایان</th><th scope="col">نفرات</th><th scope="col">وضعیت</th>{% if kind != 'all' %}<th scope="col">عملیات</th>{% endif %}</tr></thead>
+<tbody>{% for row in rows %}<tr id="booking-{{ row.slot.pk }}">
+<th scope="row">{{ row.slot.subject }}</th><td>{{ row.slot.room.name }}</td>{% if kind == 'all' %}<td>{{ row.slot.owner.display_name }}</td>{% endif %}<td class="nowrap"><bdi>{{ row.start }}</bdi></td><td class="nowrap"><bdi>{{ row.end }}</bdi></td><td>{{ row.slot.headcount }}</td><td><span class="status">{{ row.status }}</span></td>
+{% if kind != 'all' %}
+<td>{% if row.can_cancel %}
+<details class="confirm"><summary>لغو</summary>
+<p>لغو «{{ row.slot.subject }}» از <bdi>{{ row.start }}</bdi> تا <bdi>{{ row.end }}</bdi>؟</p>
+<form method="post" action="{% if kind == 'wait' %}{% url 'cancel_wait' row.slot.pk %}{% else %}{% url 'cancel_booking' row.slot.pk %}{% endif %}">{% csrf_token %}<input type="hidden" name="key" value="{{ row.key }}"><button class="button danger">تأیید لغو</button></form>
+</details>
+{% else %}—{% endif %}</td>
+{% endif %}
+</tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="panel empty">هنوز موردی در این فهرست وجود ندارد.</p>{% endif %}
+{% include "pagination.html" %}
+{% endblock %}

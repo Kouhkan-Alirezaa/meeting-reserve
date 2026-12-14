@@ -1,0 +1,30 @@
+{% load static %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}رزرو اتاق جلسه{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'app.css' %}">
+<script defer src="{% static 'app.js' %}"></script>
+</head>
+<body>
+<a class="skip" href="#main">رفتن به محتوا</a>
+<header class="bar"><div class="bar-inner">
+<a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark" aria-hidden="true">▦</span> رزرو اتاق جلسه</a>
+{% if user.is_authenticated and not user.must_change_password %}
+<nav aria-label="منوی اصلی">
+<a href="{% url 'dashboard' %}">تقویم</a>
+<a href="{% url 'bookings' %}">رزروهای من</a>
+<a href="{% url 'waitlist' %}">صف من</a>
+<a href="{% url 'notifications' %}">اعلان‌ها {% if unread %}<span class="badge">{{ unread }}</span>{% endif %}</a>
+{% if user.room_admin %}<a href="{% url 'rooms' %}">اتاق‌ها</a><a href="{% url 'all_bookings' %}">سوابق همه</a>{% endif %}
+</nav>
+{% endif %}
+{% if user.is_authenticated %}
+<div class="identity"><span>{{ user.display_name }}</span><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="plain">خروج</button></form></div>
+{% endif %}
+</div></header>
+<main id="main" tabindex="-1" class="shell">
+{% for message in messages %}<p class="banner success" role="status">{{ message }}</p>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</body></html>

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><h1>{% if action == 'wait' %}درخواست صف انتظار{% else %}رزرو جدید{% endif %}</h1><a class="button secondary" href="{% url 'dashboard' %}">بازگشت به تقویم</a></div>
+{% if conflict %}<p class="banner error" role="alert" data-code="{{ conflict.code }}">{{ conflict }}</p>{% endif %}
+{% if event %}<section class="panel detail"><h2>{{ event.subject }}</h2><p>{{ event.room.name }} · {{ event.owner.display_name }}</p><p><bdi>{{ event_display.0 }}</bdi> تا <bdi>{{ event_display.1 }}</bdi></p></section>{% endif %}
+{% if rooms %}
+<form method="post" action="{% url 'slot' %}" class="panel slot-form" data-slot-form>{% csrf_token %}
+{{ form.key }}{{ form.key.errors }}{{ form.non_field_errors }}
+<fieldset><legend>اتاق و بازه جلسه</legend>
+<div class="fields">
+<div class="field"><label for="{{ form.room.id_for_label }}">{{ form.room.label }}</label>{{ form.room }}{{ form.room.errors }}</div>
+<div class="field"><label for="{{ form.date.id_for_label }}">{{ form.date.label }}</label>{{ form.date }}{{ form.date.errors }}</div>
+<div class="field"><label for="{{ form.time.id_for_label }}">{{ form.time.label }}</label>{{ form.time }}{{ form.time.errors }}</div>
+<div class="field"><label for="{{ form.mode.id_for_label }}">{{ form.mode.label }}</label>{{ form.mode }}{{ form.mode.errors }}</div>
+<div class="field" data-end-mode="end"><label for="{{ form.end_date.id_for_label }}">{{ form.end_date.label }}</label>{{ form.end_date }}{{ form.end_date.errors }}<small>برای جلسه‌ای که همان روز تمام می‌شود، می‌توانید خالی بگذارید.</small></div>
+<div class="field" data-end-mode="end"><label for="{{ form.end_time.id_for_label }}">{{ form.end_time.label }}</label>{{ form.end_time }}{{ form.end_time.errors }}</div>
+<div class="field" data-end-mode="duration"><label for="{{ form.duration.id_for_label }}">{{ form.duration.label }}</label>{{ form.duration }}{{ form.duration.errors }}</div>
+</div>
+<p class="muted" id="span-preview" aria-live="polite">{% if span %}<bdi>{{ span.0 }}</bdi> تا <bdi>{{ span.1 }}</bdi>{% endif %}</p>
+</fieldset>
+<fieldset><legend>اطلاعات جلسه</legend>
+<div class="fields meeting-fields">
+<div class="field"><label for="{{ form.subject.id_for_label }}">{{ form.subject.label }}</label>{{ form.subject }}{{ form.subject.errors }}</div>
+<div class="field"><label for="{{ form.headcount.id_for_label }}">{{ form.headcount.label }}</label>{{ form.headcount }}{{ form.headcount.errors }}</div>
+</div>
+</fieldset>
+<div class="actions">
+<button class="button primary" name="action" value="{{ action }}">{% if action == 'wait' %}ثبت در صف انتظار{% else %}ثبت رزرو{% endif %}</button>
+{% if action == 'wait' %}<button class="button secondary" name="action" value="book">بررسی و ثبت رزرو</button>{% endif %}
+</div>
+</form>
+{% else %}<p class="panel empty">اتاق فعالی برای رزرو وجود ندارد.</p>{% endif %}
+{% endblock %}

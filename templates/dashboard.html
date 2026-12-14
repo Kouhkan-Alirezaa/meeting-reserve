@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}تقویم | رزرو اتاق جلسه{% endblock %}
+{% block content %}
+<div class="page-head">
+<div><h1>تقویم هفته</h1><p class="muted"><bdi>{{ range_start }}</bdi> تا <bdi>{{ range_end }}</bdi> · ساعت تهران</p></div>
+{% if rooms %}<a class="button primary" href="{% url 'slot' %}"><span aria-hidden="true">＋</span> رزرو جدید</a>{% endif %}
+</div>
+{% if rooms|length > 1 %}
+<form class="room-filters panel" method="get">
+<input type="hidden" name="filter" value="1"><strong>اتاق‌ها</strong>
+{% for room in rooms %}<label><input type="checkbox" name="room" value="{{ room.pk }}" {% if room.pk|stringformat:"s" in selected %}checked{% endif %}> {{ room.name }}</label>{% endfor %}
+<button class="button secondary">نمایش تقویم</button>
+</form>
+{% endif %}
+{% if not rooms %}<p class="panel empty">در حال حاضر اتاق فعالی وجود ندارد. {% if user.room_admin %}<a href="{% url 'rooms' %}">افزودن اتاق</a>{% endif %}</p>
+{% elif not calendars %}<p class="panel empty">برای نمایش تقویم، یک اتاق انتخاب کنید.</p>{% endif %}
+{% for room, days in calendars %}
+<section class="panel calendar" aria-label="تقویم {{ room.name }}">
+<div class="calendar-title"><h2>{{ room.name }}</h2><div class="legend"><span class="dot"></span> رزروشده <span class="dot free"></span> انتخاب زمان آزاد</div></div>
+<div class="mobile-picker" hidden>
+<label>انتخاب روز <select data-day-picker>
+{% for day in days %}<option value="{{ forloop.counter0 }}" {% if day.today %}selected{% endif %}>{{ day.name }} · {{ day.date }}</option>{% endfor %}
+</select></label>
+</div>
+<div class="calendar-scroll" data-scroll-minute="{{ scroll_minute }}">
+<div class="calendar-grid">
+<div class="hour-column"><div class="day-head">ساعت</div>
+{% for hour in hours %}<div class="hour-label"><bdi>{{ hour|stringformat:"02d" }}:00</bdi></div>{% endfor %}
+</div>
+{% for day in days %}
+<div class="day-column {% if day.today %}today{% endif %}" data-day="{{ forloop.counter0 }}">
+<div class="day-head"><strong>{{ day.name }}</strong><bdi>{{ day.date }}</bdi></div>
+<div class="day-body">
+{% for item in day.hours %}
+<div class="hour-cell">
+{% if not item.past %}
+<a class="slot-hit" href="{% url 'slot' %}?room={{ room.pk }}&amp;date={{ day.date|urlencode }}&amp;time={{ item.hour|urlencode }}" aria-label="رزرو {{ day.name }} {{ day.date }} ساعت {{ item.hour }}"><span aria-hidden="true">＋</span></a>
+{% endif %}
+</div>
+{% endfor %}
+{% for event in day.events %}
+<a class="event {% if event.height < 45 %}short{% endif %}" style="--top:{{ event.top|stringformat:'s' }};--length:{{ event.height|stringformat:'s' }}" href="{% url 'slot' %}?event={{ event.booking.pk }}" aria-label="{{ event.booking.subject }}، {{ event.booking.owner.display_name }}، {{ event.hours }}" title="{{ event.booking.subject }} · {{ event.booking.owner.display_name }} · {{ event.hours }}">
+<strong>{{ event.booking.subject }}</strong><span>{{ event.booking.owner.display_name }}</span><bdi>{{ event.hours }}</bdi>
+</a>
+{% endfor %}
+</div>
+</div>
+{% endfor %}
+</div>
+</div>
+<details class="agenda"><summary>فهرست رزروهای هفته</summary>
+{% for day in days %}{% if day.events %}<h3>{{ day.name }} · {{ day.date }}</h3><ul>
+{% for event in day.events %}<li><a href="{% url 'slot' %}?event={{ event.booking.pk }}">{{ event.booking.subject }}</a> · {{ event.booking.owner.display_name }} · <bdi>{{ event.hours }}</bdi></li>{% endfor %}
+</ul>{% endif %}{% endfor %}
+</details>
+</section>
+{% endfor %}
+{% endblock %}
