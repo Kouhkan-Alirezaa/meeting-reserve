@@ -2,9 +2,11 @@
 
 A Persian Django app for booking a shared meeting room on a Jalali calendar. When someone cancels, the app confirms the first waitlisted request whose entire interval is free.
 
-![Illustrated booking cancellation and waitlist promotion](docs/booking-preview.svg)
+### Watch the 45-second demo
 
-*Illustrated workflow with fictional meetings. No staff or booking records are shown.*
+[![Meeting Reserve video cover](docs/meeting-reserve-demo-cover.png)](docs/product-demo-final.mp4)
+
+[Watch the original product demo](docs/product-demo-final.mp4) for a walkthrough of the Jalali calendar, desktop and mobile booking, and automatic waitlist promotion.
 
 وب‌اپ فارسی و راست‌چین برای مرورگر دسکتاپ، با نمای روزانه در موبایل. پس از راه‌اندازی یک اتاق به نام «اتاق جلسه» ساخته می‌شود. ادمین می‌تواند اتاق‌های بیشتری اضافه کند.
 
